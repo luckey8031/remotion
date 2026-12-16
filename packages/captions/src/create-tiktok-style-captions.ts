@@ -18,6 +18,7 @@ export type CreateTikTokStyleCaptionsInput = {
 	captions: Caption[];
 	combineTokensWithinMilliseconds: number;
 	breakOnSilenceAfterMilliseconds?: number;
+	maxWordsPerPage?: number;
 };
 
 export type CreateTikTokStyleCaptionsOutput = {
@@ -28,6 +29,7 @@ export const createTikTokStyleCaptions = ({
 	captions,
 	combineTokensWithinMilliseconds,
 	breakOnSilenceAfterMilliseconds,
+	maxWordsPerPage,
 }: CreateTikTokStyleCaptionsInput): CreateTikTokStyleCaptionsOutput => {
 	const tikTokStyleCaptions: TikTokPage[] = [];
 	let currentText = '';
@@ -61,9 +63,20 @@ export const createTikTokStyleCaptions = ({
 			breakOnSilenceAfterMilliseconds !== undefined &&
 			currentText !== '' &&
 			item.startMs - currentTo >= breakOnSilenceAfterMilliseconds;
+		const currentWordCount =
+			currentText.trim() === ''
+				? 0
+				: currentText.trim().split(/\s+/).length;
+		const exceedsMaxWords =
+			maxWordsPerPage !== undefined &&
+			maxWordsPerPage > 0 &&
+			currentWordCount >= maxWordsPerPage;
 
 		// If text starts with a space, push the currentText (if it exists) and start a new one
-		if (text.startsWith(' ') && (exceedsDuration || shouldBreakOnSilence)) {
+		if (
+			text.startsWith(' ') &&
+			(exceedsDuration || shouldBreakOnSilence || exceedsMaxWords)
+		) {
 			if (currentText !== '') {
 				add();
 			}

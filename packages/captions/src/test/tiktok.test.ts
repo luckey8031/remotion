@@ -305,3 +305,81 @@ test('Should break at every word boundary when the silence duration is 0', () =>
 
 	expect(pages.map((p) => p.text)).toEqual(['one', 'two', 'three']);
 });
+
+test('Should limit words per page with maxWordsPerPage', () => {
+	const {pages} = createTikTokStyleCaptions({
+		captions: [
+			{
+				text: 'One',
+				startMs: 0,
+				endMs: 200,
+				timestampMs: 100,
+				confidence: null,
+			},
+			{
+				text: ' two',
+				startMs: 200,
+				endMs: 400,
+				timestampMs: 300,
+				confidence: null,
+			},
+			{
+				text: ' three',
+				startMs: 400,
+				endMs: 600,
+				timestampMs: 500,
+				confidence: null,
+			},
+			{
+				text: ' four',
+				startMs: 600,
+				endMs: 800,
+				timestampMs: 700,
+				confidence: null,
+			},
+			{
+				text: ' five',
+				startMs: 800,
+				endMs: 1000,
+				timestampMs: 900,
+				confidence: null,
+			},
+		],
+		combineTokensWithinMilliseconds: 10000,
+		maxWordsPerPage: 2,
+	});
+
+	expect(pages.map((p) => p.text)).toEqual(['One two', 'three four', 'five']);
+});
+
+test('Should keep sub-word tokens together when counting maxWordsPerPage', () => {
+	const {pages} = createTikTokStyleCaptions({
+		captions: [
+			{
+				text: 'Re',
+				startMs: 0,
+				endMs: 100,
+				timestampMs: 50,
+				confidence: null,
+			},
+			{
+				text: 'motion',
+				startMs: 100,
+				endMs: 200,
+				timestampMs: 150,
+				confidence: null,
+			},
+			{
+				text: ' rocks',
+				startMs: 200,
+				endMs: 400,
+				timestampMs: 300,
+				confidence: null,
+			},
+		],
+		combineTokensWithinMilliseconds: 10000,
+		maxWordsPerPage: 1,
+	});
+
+	expect(pages.map((p) => p.text)).toEqual(['Remotion', 'rocks']);
+});
